@@ -124,3 +124,13 @@ Explorer でファイルをコピーし、貼り付け先のファイル一覧�
 ## 開発者向け情報
 
 ビルド・試験・説明用起動は[開発者ガイド](docs/DEVELOPERS_GUIDE.md)を参照してください。
+
+## 使用言語とライブラリ
+
+- 使用言語はC#です。
+- .NET 8、Windows Forms。画像内の文字の認識にはWindowsのOneOCRまたはWindows.Media.Ocrを使います。
+- 依存定義と資料 [本体](SmartPaste/SmartPaste.csproj)・[OCR補助](SmartPaste.Ocr/SmartPaste.Ocr.csproj)
+
+## ライセンス
+
+本アプリの独自コードと文書には[MITライセンス](LICENSE)が適用されます。第三者のコンポーネントや素材には、それぞれのライセンスが適用されます。
