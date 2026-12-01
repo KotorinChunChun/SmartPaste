@@ -15,6 +15,12 @@ internal static class Tests
         Check(SmartPaste.Program.StartHidden(["--startup"]), "自動起動は画面を表示しない");
         Check(SmartPaste.Program.StartHidden(["--hidden"]), "明示hiddenは画面を表示しない");
         Check(SmartPaste.Program.StartHidden(["--tray"]), "旧tray引数の無表示起動を保持");
+        Check(ReleaseVersion.Format(new Version(0, 1, 6)) == "0.1.6", "初回3成分版の表示互換");
+        Check(ReleaseVersion.Format(new Version(0, 1, 6, 1)) == "0.1.6.1", "訂正版4成分版の表示");
+        Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(new Version(0, 1, 6)) == "0.1.6", "管理IPCの初回3成分版互換");
+        Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(new Version(0, 1, 6, 1)) == "0.1.6.1", "管理IPCの訂正版4成分版");
+        Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(null) == null, "管理IPCの版なし応答");
+        Check(WindowTitle.Create() == "SmartPaste - ver 0.1.6.1", "タスクトレイアプリの訂正版タイトル");
         using (var icon = AppIcon.Create())
         {
             Check(icon.Size == new Size(32, 32), "トレイの専用アイコン寸法");

@@ -85,7 +85,7 @@ internal sealed class ManagementEndpoint : IDisposable
                     var capabilities = shortcuts == null ? new[] { "status", "show", "stop" } : new[] { "status", "show", "stop", "shortcuts" };
                     await writer.WriteLineAsync(JsonSerializer.Serialize(new {
                         protocolVersion = 2, requestId, pid = Environment.ProcessId, ready = uiReady,
-                        version = version == null ? null : $"{version.Major}.{version.Minor}.{version.Build}",
+                        version = FormatVersion(version),
                         launchOrigin = LaunchOrigin, capabilities, result, detail, shortcuts = keyState
                     }));
                     // 終了要求の受理を返してから、既存の正常終了へ渡す。完了はクライアントがプロセスで確認する。
@@ -96,6 +96,8 @@ internal sealed class ManagementEndpoint : IDisposable
             }
         });
     }
+
+    internal static string? FormatVersion(Version? version) => version == null ? null : SmartPaste.ReleaseVersion.Format(version);
 
     public static void ShowExisting(string id)
     {
