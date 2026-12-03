@@ -10,5 +10,9 @@
     <AssemblyTitle>SmartPaste</AssemblyTitle>
     <Product>SmartPaste</Product>
   </PropertyGroup>
+  <ItemGroup Condition="'$(SelfContained)' == 'true'">
+    <FrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App.WindowsForms" RuntimeFrameworkVersion="8.0.34" />
+    <KnownFrameworkReference Update="Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms" DefaultRuntimeFrameworkVersion="8.0.34" LatestRuntimeFrameworkVersion="8.0.34" />
+  </ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="SmartPaste.Tests" /></ItemGroup>
 </Project>
