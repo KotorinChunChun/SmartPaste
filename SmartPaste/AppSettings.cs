@@ -9,13 +9,21 @@ internal sealed class AppSettings
     public OcrEngineKind OcrEngine { get; set; } = OcrEngineKind.OneOcr;
     public string ImageSeparator { get; set; } = "_";
     public string CodexPath { get; set; } = CodexNames.FindExecutable() ?? "";
+    public List<NamingRecipe> Recipes { get; set; } = [];
     public static string PathName => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SmartPaste", "settings.json");
 
-    public void Save()
+    public static AppSettings Load(string? path = null)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(PathName)!);
-        var temporary = PathName + ".tmp";
+        path ??= PathName;
+        return File.Exists(path) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new() : new();
+    }
+
+    public void Save(string? path = null)
+    {
+        path ??= PathName;
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        var temporary = path + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temporary, PathName, true);
+        File.Move(temporary, path, true);
     }
 }

@@ -31,7 +31,7 @@ internal sealed partial class TrayApp : ApplicationContext
         string? loadError = null;
         try
         {
-            settings = File.Exists(AppSettings.PathName) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(AppSettings.PathName)) ?? new() : new();
+            settings = AppSettings.Load();
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {

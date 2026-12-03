@@ -20,7 +20,7 @@ internal static class Tests
         Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(new Version(0, 1, 6)) == "0.1.6", "管理IPCの初回3成分版互換");
         Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(new Version(0, 1, 6, 1)) == "0.1.6.1", "管理IPCの訂正版4成分版");
         Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(null) == null, "管理IPCの版なし応答");
-        Check(WindowTitle.Create() == "SmartPaste - ver 0.1.6.1", "タスクトレイアプリの訂正版タイトル");
+        Check(WindowTitle.Create() == "SmartPaste - ver 0.1.7", "タスクトレイアプリの機能版タイトル");
         using (var icon = AppIcon.Create())
         {
             Check(icon.Size == new Size(32, 32), "トレイの専用アイコン寸法");
@@ -126,6 +126,13 @@ internal static class Tests
             Check(new AppSettings().OcrEngine == OcrEngineKind.OneOcr, "OCRの初期値はOneOCR");
             var engineSettings = JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(new AppSettings { OcrEngine = OcrEngineKind.WindowsMedia }));
             Check(engineSettings!.OcrEngine == OcrEngineKind.WindowsMedia, "OCR切り替え設定を保存・復元");
+            var recipe = new NamingRecipe { Id = "monthly-report", Name = "月報", FilePatterns = ["*_月報.txt"], Token = "year-month", Prefix = "控え_", Suffix = "_確認" };
+            var recipeChoice = new CopyChoice(Path.Combine(root, "202612_月報.txt"), new DateTime(2026, 12, 3));
+            Check(NamingRecipeEngine.TryApply(recipeChoice, recipe, out _), "命名レシピを対象ファイルへ適用");
+            Check(recipeChoice.ProposedName == "控え_202701_月報_確認.txt", "命名レシピの年月更新・前後付与");
+            Check(!NamingRecipeEngine.TryApply(new CopyChoice(Path.Combine(root, "R01報告書.txt")), recipe, out _), "命名レシピの対象パターン外を拒否");
+            var recipeSettings = JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(new AppSettings { Recipes = [recipe] }));
+            Check(recipeSettings!.Recipes.Single().Id == "monthly-report", "命名レシピ設定を保存・復元");
             var source = Path.Combine(root, "R01報告書.txt"); File.WriteAllText(source, "元の内容");
             Check(ClipboardFiles.IsSameFolderCopy([source], root), "同じフォルダのコピーを対象にする");
             Check(ClipboardFiles.IsSameFolderCopy([source], root.ToUpperInvariant() + "\\."), "大文字小文字と末尾区切りを正規化");
@@ -230,6 +237,12 @@ internal static class Tests
                 Check(form.Choices[0].ProposedName == "R01_" + DateTime.Today.ToString("yyyyMMdd", System.Globalization.CultureInfo.InvariantCulture) + ".txt", "確認画面で今日の日付候補を選択");
                 ((TextBox)Find(form, "NewValue")).Text = "20261231";
                 Check(form.Choices[0].ProposedName == "R01_20261231.txt", "今日の日付をテキストで修正");
+            }
+            using (var form = new CopyForm([new CopyChoice("R01報告書_20261009.txt")], root, [new NamingRecipe { Id = "report-copy", Name = "報告書控え", FilePatterns = ["*報告書_*.txt"], Token = "date", Prefix = "控え_", Suffix = "_確認" }]))
+            {
+                Layout(form, new Size(920, 540));
+                ((ComboBox)Find(form, "RecipeSelector")).SelectedIndex = 1;
+                Check(form.Choices[0].ProposedName == "控え_R01報告書_20261010_確認.txt", "コピー確認画面で命名レシピを選択");
             }
             using (var form = new ImageForm(bitmap, root, ""))
             {

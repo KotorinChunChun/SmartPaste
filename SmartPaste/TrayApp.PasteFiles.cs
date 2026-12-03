@@ -7,7 +7,7 @@ internal sealed partial class TrayApp
         IReadOnlyList<CopyChoice> choices = context.Files.Select(p => new CopyChoice(p)).ToArray();
         if (CopyReviewPolicy.NeedsReview(settings.AlwaysReview, choices))
         {
-            using var dialog = new CopyForm(choices, context.Directory);
+            using var dialog = new CopyForm(choices, context.Directory, settings.Recipes);
             activeDialog = dialog;
             if (dialog.ShowDialog(new ExplorerOwner(context.Window)) != DialogResult.OK) return;
             choices = dialog.Choices;

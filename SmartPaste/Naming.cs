@@ -143,17 +143,29 @@ internal sealed class CopyChoice
     public int TokenIndex { get; set; }
     public string Value { get; set; }
     public bool Edited { get; set; }
+    public DateTime Today { get; }
+    public string RecipePrefix { get; private set; } = "";
+    public string RecipeSuffix { get; private set; } = "";
     public NameToken? Token => Tokens.Count == 0 ? null : Tokens[TokenIndex];
 
     public CopyChoice(string source, DateTime? today = null)
     {
         Source = source;
+        Today = today ?? DateTime.Today;
         Tokens = Naming.Detect(OriginalName);
-        Value = Tokens.Count == 0 ? "" : Tokens[0].InitialValue(today);
+        Value = Tokens.Count == 0 ? "" : Tokens[0].InitialValue(Today);
     }
 
-    public string ProposedName => Token is { } t ? Naming.Replace(OriginalName, t, Value) : OriginalName;
-    public CopyChoice Clone() => new(Source) { TokenIndex = TokenIndex, Value = Value, Edited = Edited };
+    public string ProposedName => Decorate(Token is { } t ? Naming.Replace(OriginalName, t, Value) : OriginalName);
+    public string ProposedNameFor(string value) => Decorate(Token is { } t ? Naming.Replace(OriginalName, t, value) : OriginalName);
+    public void SetRecipe(string prefix, string suffix) { RecipePrefix = prefix; RecipeSuffix = suffix; }
+    private string Decorate(string name)
+    {
+        var result = RecipePrefix + Path.GetFileNameWithoutExtension(name) + RecipeSuffix + Path.GetExtension(name);
+        Naming.ValidateFileName(result);
+        return result;
+    }
+    public CopyChoice Clone() => new(Source, Today) { TokenIndex = TokenIndex, Value = Value, Edited = Edited, RecipePrefix = RecipePrefix, RecipeSuffix = RecipeSuffix };
 }
 
 internal static class Planner
@@ -163,7 +175,7 @@ internal static class Planner
         string value = choice.Value;
         for (int attempt = 0; attempt < 100000; attempt++)
         {
-            var name = choice.Token is { } t ? Naming.Replace(choice.OriginalName, t, value) : choice.OriginalName;
+            var name = choice.ProposedNameFor(value);
             if ((choice.Token == null || choice.Token.IsTodayPlaceholder) && attempt > 0)
                 name = $"{Path.GetFileNameWithoutExtension(name)} (コピー{(attempt == 1 ? "" : $" {attempt}")}){Path.GetExtension(name)}";
             Naming.ValidateFileName(name);

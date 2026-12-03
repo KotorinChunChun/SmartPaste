@@ -25,19 +25,23 @@ internal sealed class CopyForm : Form
         DropDownStyle = ComboBoxStyle.DropDownList
     };
     private readonly TextBox value = Ui.Text("NewValue");
+    private readonly ComboBox recipe = new() { Name = "RecipeSelector", Dock = DockStyle.Fill, DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly IReadOnlyList<NamingRecipe> recipes;
     private readonly Label error = Ui.Label("");
     private readonly Button accept;
     private bool updating;
     public IReadOnlyList<CopyChoice> Choices => choices.Select(c => c.Clone()).ToArray();
 
-    public CopyForm(IEnumerable<CopyChoice> choices, string directory)
+    public CopyForm(IEnumerable<CopyChoice> choices, string directory, IEnumerable<NamingRecipe>? recipes = null)
     {
         this.choices = choices.Select(c => c.Clone()).ToList();
         this.directory = directory;
+        this.recipes = recipes?.ToArray() ?? [];
         Ui.Style(this, "コピー名", new Size(920, 540));
-        var root = Ui.Table(1, 4);
+        var root = Ui.Table(1, 5);
         root.RowStyles.Add(new(SizeType.Absolute, 38));
         root.RowStyles.Add(new(SizeType.Percent, 100));
+        root.RowStyles.Add(new(SizeType.Absolute, 42));
         root.RowStyles.Add(new(SizeType.Absolute, 42));
         root.RowStyles.Add(new(SizeType.Absolute, 80));
         root.Controls.Add(Ui.Label(directory), 0, 0);
@@ -47,6 +51,15 @@ internal sealed class CopyForm : Form
         foreach (var choice in this.choices)
             grid.Rows.Add(choice.OriginalName, "");
         root.Controls.Add(grid, 0, 1);
+        var recipeFields = Ui.Table(2, 1);
+        recipeFields.ColumnStyles.Add(new(SizeType.Absolute, 86));
+        recipeFields.ColumnStyles.Add(new(SizeType.Percent, 100));
+        recipeFields.Controls.Add(Ui.Label("命名レシピ"), 0, 0);
+        recipe.Items.Add("既存方式");
+        foreach (var item in this.recipes) recipe.Items.Add(item.Name);
+        recipe.SelectedIndex = 0;
+        recipeFields.Controls.Add(recipe, 1, 0);
+        root.Controls.Add(recipeFields, 0, 2);
         var fields = Ui.Table(4, 1);
         fields.ColumnStyles.Add(new(SizeType.Absolute, 86));
         fields.ColumnStyles.Add(new(SizeType.Percent, 55));
@@ -56,7 +69,7 @@ internal sealed class CopyForm : Form
         fields.Controls.Add(token, 1, 0);
         fields.Controls.Add(Ui.Label("変更後"), 2, 0);
         fields.Controls.Add(value, 3, 0);
-        root.Controls.Add(fields, 0, 2);
+        root.Controls.Add(fields, 0, 3);
         var bottom = Ui.Table(1, 2);
         bottom.RowStyles.Add(new(SizeType.Percent, 100));
         bottom.RowStyles.Add(new(SizeType.Absolute, 42));
@@ -84,7 +97,7 @@ internal sealed class CopyForm : Form
         actions.Controls.Add(accept);
         actions.Controls.Add(cancel);
         bottom.Controls.Add(actions, 0, 1);
-        root.Controls.Add(bottom, 0, 3);
+        root.Controls.Add(bottom, 0, 4);
         Controls.Add(root);
         AcceptButton = accept;
         CancelButton = cancel;
@@ -120,6 +133,7 @@ internal sealed class CopyForm : Form
                 RefreshPlan();
             }
         };
+        recipe.SelectedIndexChanged += (_, _) => ApplyRecipe();
         if (grid.Rows.Count > 0)
             grid.CurrentCell = grid.Rows[0].Cells[0];
         BindChoice();
@@ -142,6 +156,20 @@ internal sealed class CopyForm : Form
         value.Enabled = choice.Tokens.Count > 0;
         value.Text = choice.Value;
         updating = false;
+    }
+
+    private void ApplyRecipe()
+    {
+        if (updating || recipe.SelectedIndex < 0) return;
+        var selected = recipe.SelectedIndex == 0 ? null : recipes[recipe.SelectedIndex - 1];
+        string? failure = null;
+        foreach (var choice in choices)
+        {
+            if (!NamingRecipeEngine.TryApply(choice, selected, out var errorMessage)) failure ??= $"{choice.OriginalName}：{errorMessage}";
+        }
+        BindChoice();
+        if (failure != null) { error.Text = failure; accept.Enabled = false; }
+        else RefreshPlan();
     }
 
     private void RefreshPlan()

@@ -8,6 +8,11 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (Cli.TryRun(args, out var cliExitCode))
+        {
+            Environment.ExitCode = cliExitCode;
+            return;
+        }
         ApplicationConfiguration.Initialize();
 #if DEBUG
         // README・GUI確認用。実設定・クリップボード監視・外部CLIに接続しない。
