@@ -178,11 +178,18 @@ internal sealed class CopyChoice
     }
 }
 
+internal readonly record struct NamePlan(string Name, string? Adjustment);
+
 internal static class Planner
 {
-    public static string Available(CopyChoice choice, string directory, ISet<string>? reserved = null)
+    public static string Available(CopyChoice choice, string directory, ISet<string>? reserved = null) =>
+        Plan(choice, directory, reserved).Name;
+
+    public static NamePlan Plan(CopyChoice choice, string directory, ISet<string>? reserved = null)
     {
         string value = choice.Value;
+        string? first = null, last = null;
+        int reservedCount = 0;
         for (int attempt = 0; attempt < 100000; attempt++)
         {
             var name = choice.ProposedNameFor(value);
@@ -190,8 +197,19 @@ internal static class Planner
                 name = $"{Path.GetFileNameWithoutExtension(name)} (コピー{(attempt == 1 ? "" : $" {attempt}")}){Path.GetExtension(name)}";
             Naming.ValidateFileName(name);
             var path = Path.Combine(directory, name);
-            if (!File.Exists(path) && !Directory.Exists(path) && !(reserved?.Contains(name) ?? false)) return name;
+            bool existing = File.Exists(path) || Directory.Exists(path);
+            if (!existing && !(reserved?.Contains(name) ?? false))
+            {
+                if (attempt == 0) return new(name, null);
+                var range = attempt == 1 ? first : $"{first}～{last}";
+                var reason = reservedCount == 0 ? "使用済み" : reservedCount == attempt ? "一覧内で予約済み"
+                    : $"使用済み {attempt - reservedCount} 件、一覧内で予約済み {reservedCount} 件";
+                return new(name, $"{range}（{reason}）を飛ばしました。");
+            }
             if (choice.Edited) throw new IOException($"「{name}」は既に存在します。");
+            if (!existing) reservedCount++;
+            last = choice.Token is { IsTodayPlaceholder: false } ? value : name;
+            first ??= last;
             if (choice.Token is { IsTodayPlaceholder: false }) value = choice.Token.Increment(value);
         }
         throw new IOException("空いている名前が見つかりません。");

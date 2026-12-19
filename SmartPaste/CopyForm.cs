@@ -48,7 +48,15 @@ internal sealed class CopyForm : Form
         root.RowStyles.Add(new(SizeType.Absolute, 80));
         root.Controls.Add(Ui.Label(directory), 0, 0);
         grid.Columns.Add("Original", "コピー元");
-        grid.Columns.Add("Proposed", "貼り付け後");
+        grid.Columns.Add(new DataGridViewColumn(new ProposedNameCell()) { Name = "Proposed", HeaderText = "貼り付け後" });
+        grid.CellFormatting += (_, e) =>
+        {
+            if (e.ColumnIndex == 1 && e.RowIndex >= 0 && grid[1, e.RowIndex].ToolTipText.Length > 0)
+            {
+                e.Value = $"↷  {e.Value}";
+                e.FormattingApplied = true;
+            }
+        };
         foreach (DataGridViewColumn column in grid.Columns)
             column.SortMode = DataGridViewColumnSortMode.NotSortable;
         grid.RowTemplate.Height = 32;
@@ -195,18 +203,35 @@ internal sealed class CopyForm : Form
         {
             try
             {
-                var name = Planner.Available(choices[i], directory, reserved);
-                reserved.Add(name);
-                grid.Rows[i].Cells[1].Value = name;
+                var plan = Planner.Plan(choices[i], directory, reserved);
+                reserved.Add(plan.Name);
+                grid[1, i].ToolTipText = plan.Adjustment ?? "";
+                grid[1, i].Value = plan.Name;
             }
             catch (Exception ex) when (ex is ArgumentException or IOException or ArgumentOutOfRangeException)
             {
-                grid.Rows[i].Cells[1].Value = "";
+                grid[1, i].ToolTipText = "";
+                grid[1, i].Value = "";
                 failure ??= $"{choices[i].OriginalName}：{ex.Message}";
             }
         }
 
         error.Text = failure ?? "";
         accept.Enabled = failure == null;
+    }
+
+    private sealed class ProposedNameCell : DataGridViewTextBoxCell
+    {
+        protected override AccessibleObject CreateAccessibilityInstance() => new NameAccessibility(this);
+
+        private sealed class NameAccessibility(ProposedNameCell cell) : DataGridViewCellAccessibleObject(cell)
+        {
+            public override string? Description => cell.ToolTipText;
+            public override string? Name
+            {
+                get => cell.ToolTipText.Length == 0 ? base.Name : $"{base.Name}、{cell.ToolTipText}";
+                set => base.Name = value;
+            }
+        }
     }
 }
