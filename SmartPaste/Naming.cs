@@ -143,6 +143,7 @@ internal sealed class CopyChoice
     public int TokenIndex { get; set; }
     public string Value { get; set; }
     public bool Edited { get; set; }
+    public string? ConfirmedName { get; private set; }
     public DateTime Today { get; }
     public string RecipePrefix { get; private set; } = "";
     public string RecipeSuffix { get; private set; } = "";
@@ -165,7 +166,16 @@ internal sealed class CopyChoice
         Naming.ValidateFileName(result);
         return result;
     }
+    // 編集に戻す複製には前の確定名を持ち込まない。
     public CopyChoice Clone() => new(Source, Today) { TokenIndex = TokenIndex, Value = Value, Edited = Edited, RecipePrefix = RecipePrefix, RecipeSuffix = RecipeSuffix };
+
+    public CopyChoice Confirm(string name)
+    {
+        Naming.ValidateFileName(name);
+        var snapshot = Clone();
+        snapshot.ConfirmedName = name;
+        return snapshot;
+    }
 }
 
 internal static class Planner

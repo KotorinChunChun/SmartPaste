@@ -2,7 +2,7 @@ using SmartPaste;
 using System.Drawing.Imaging;
 using System.Text.Json;
 
-internal static class Tests
+internal static partial class Tests
 {
     private static int passed;
     [STAThread]
@@ -244,6 +244,7 @@ internal static class Tests
                 ((ComboBox)Find(form, "RecipeSelector")).SelectedIndex = 1;
                 Check(form.Choices[0].ProposedName == "控え_R01報告書_20261010_確認.txt", "コピー確認画面で命名レシピを選択");
             }
+            TestReviewedCopies(Directory.CreateDirectory(Path.Combine(root, "review")).FullName);
             using (var form = new ImageForm(bitmap, root, ""))
             {
                 Layout(form, new Size(1120, 690)); var preview = Find(form, "ImagePreview"); var panel = Find(form, "NameCandidates");

@@ -31,8 +31,10 @@ internal sealed class CopyForm : Form
     private readonly Button accept;
     private bool updating;
     public IReadOnlyList<CopyChoice> Choices => choices.Select(c => c.Clone()).ToArray();
+    public IReadOnlyList<CopyChoice> ConfirmedChoices { get; private set; } = [];
+    public int RecipeIndex => recipe.SelectedIndex;
 
-    public CopyForm(IEnumerable<CopyChoice> choices, string directory, IEnumerable<NamingRecipe>? recipes = null)
+    public CopyForm(IEnumerable<CopyChoice> choices, string directory, IEnumerable<NamingRecipe>? recipes = null, int recipeIndex = 0)
     {
         this.choices = choices.Select(c => c.Clone()).ToList();
         this.directory = directory;
@@ -47,6 +49,8 @@ internal sealed class CopyForm : Form
         root.Controls.Add(Ui.Label(directory), 0, 0);
         grid.Columns.Add("Original", "コピー元");
         grid.Columns.Add("Proposed", "貼り付け後");
+        foreach (DataGridViewColumn column in grid.Columns)
+            column.SortMode = DataGridViewColumnSortMode.NotSortable;
         grid.RowTemplate.Height = 32;
         foreach (var choice in this.choices)
             grid.Rows.Add(choice.OriginalName, "");
@@ -57,7 +61,7 @@ internal sealed class CopyForm : Form
         recipeFields.Controls.Add(Ui.Label("命名レシピ"), 0, 0);
         recipe.Items.Add("既存方式");
         foreach (var item in this.recipes) recipe.Items.Add(item.Name);
-        recipe.SelectedIndex = 0;
+        recipe.SelectedIndex = recipeIndex;
         recipeFields.Controls.Add(recipe, 1, 0);
         root.Controls.Add(recipeFields, 0, 2);
         var fields = Ui.Table(4, 1);
@@ -74,6 +78,7 @@ internal sealed class CopyForm : Form
         bottom.RowStyles.Add(new(SizeType.Percent, 100));
         bottom.RowStyles.Add(new(SizeType.Absolute, 42));
         error.ForeColor = Color.Firebrick;
+        error.Name = "CopyError";
         bottom.Controls.Add(error, 0, 0);
         var actions = new FlowLayoutPanel
         {
@@ -82,12 +87,20 @@ internal sealed class CopyForm : Form
         };
         accept = Ui.Button("CopyButton", "コピー", (_, _) =>
         {
-            RefreshPlan();
-            if (accept!.Enabled)
+            if (!accept!.Enabled) return;
+            var snapshot = choices.Select((choice, i) => choice.Confirm((string)grid[1, i].Value!)).ToArray();
+            int conflict = Array.FindIndex(snapshot, c => Path.Exists(Path.Combine(directory, c.ConfirmedName!)));
+            if (conflict >= 0)
             {
-                DialogResult = DialogResult.OK;
-                Close();
+                RefreshPlan();
+                grid.CurrentCell = grid[1, conflict];
+                if (accept.Enabled)
+                    error.Text = $"「{snapshot[conflict].ConfirmedName}」が使用中です。新しい候補を確認してください。";
+                return;
             }
+            ConfirmedChoices = snapshot;
+            DialogResult = DialogResult.OK;
+            Close();
         });
         var cancel = Ui.Button("CancelButton", "キャンセル", (_, _) =>
         {
@@ -138,6 +151,8 @@ internal sealed class CopyForm : Form
             grid.CurrentCell = grid.Rows[0].Cells[0];
         BindChoice();
         RefreshPlan();
+        if (accept.Enabled && choices.FirstOrDefault()?.ConfirmedName is { } previous)
+            error.Text = $"「{previous}」など、使用済みになった行だけを表示しています。";
     }
 
     private CopyChoice? Selected => grid.CurrentRow is { } row ? choices[row.Index] : null;
