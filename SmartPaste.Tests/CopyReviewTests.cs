@@ -39,6 +39,7 @@ internal static partial class Tests
         Check(saved.Destination == At("資料09.txt") && File.ReadAllText(saved.Destination) == "資料",
             "実コピーでも確認名を優先");
         TestAdjustedNames(root);
+        TestRecipeRollback(root);
     }
 
     private static void TestAdjustedNames(string root)
@@ -69,5 +70,55 @@ internal static partial class Tests
         input.Text = "08";
         Click(Find(form, "CopyButton"));
         Check(form.ConfirmedChoices[1].ConfirmedName == "報告04.txt", "印を含めず確定");
+    }
+
+    private static void TestRecipeRollback(string root)
+    {
+        NamingRecipe[] recipes =
+        [
+            new() { Id = "base", Name = "控え", Prefix = "控え_", Token = "number" },
+            new() { Id = "txt", Name = "文書", Prefix = "文書_", FilePatterns = ["*.txt"] },
+            new() { Id = "day", Name = "日報", Token = "date", Suffix = "_日報" },
+            new() { Id = "bad", Name = "禁止文字", Prefix = "?" },
+            new() { Id = "all", Name = "共通", Suffix = "_確認" }
+        ];
+        using var form = new CopyForm([new("版01_20261201.txt"), new("版03.csv")], root, recipes);
+        Layout(form, new Size(920, 540));
+        var grid = (DataGridView)Find(form, "FileList");
+        var recipe = (ComboBox)Find(form, "RecipeSelector");
+        var value = (TextBox)Find(form, "NewValue");
+        recipe.SelectedIndex = 1;
+        grid.CurrentCell = grid[0, 1];
+        Check(value.Text == "04", "行移動時に現在行の編集値を表示");
+        value.Text = "88";
+        grid.CurrentCell = grid[0, 0];
+        Check(value.Text == "02" && ((ComboBox)Find(form, "TokenSelector")).Items.Count == 2,
+            "元の行に戻ったときに変更箇所を復元");
+        ((ComboBox)Find(form, "TokenSelector")).SelectedIndex = 1;
+        value.Text = "20261220";
+        string[] expected = ["控え_版01_20261220.txt", "控え_版88.csv"];
+        foreach (int invalid in new[] { 2, 3, 4 })
+        {
+            grid.CurrentCell = grid[0, 0];
+            recipe.SelectedIndex = invalid;
+            Check(recipe.SelectedIndex == 1 && form.Choices.All(c => c.Edited)
+                && form.Choices.Select(c => c.ProposedName).SequenceEqual(expected)
+                && expected.Select((name, i) => name == (string?)grid[1, i].Value).All(ok => ok),
+                $"レシピ失敗 {invalid} で前後文字・手入力・変更箇所・表示を全行維持");
+            Check(grid.CurrentRow?.Index == (invalid == 4 ? 0 : 1) && Find(form, "CopyError").Text.Contains("適用できません"),
+                $"レシピ失敗 {invalid} で対象行に移動");
+        }
+        grid.CurrentCell = grid[0, 0];
+        value.Text = "20261221";
+        Check(form.Choices[1].ProposedName == expected[1] && form.Choices[0].ProposedName == "控え_版01_20261221.txt",
+            "失敗後の編集で部分適用が復活しない");
+        value.Text = "";
+        recipe.SelectedIndex = 2;
+        Check(!Find(form, "CopyButton").Enabled && form.Choices[0].Value == "", "失敗前の入力不備も維持");
+        recipe.SelectedIndex = 5;
+        Check(Find(form, "CopyButton").Enabled && Find(form, "CopyError").Text == "" &&
+            form.Choices.All(c => c.RecipeSuffix == "_確認" && !c.Edited), "有効なレシピは全行に反映");
+        recipe.SelectedIndex = 0;
+        Check(form.Choices.All(c => c.RecipePrefix == "" && c.RecipeSuffix == ""), "既存方式への復帰");
     }
 }

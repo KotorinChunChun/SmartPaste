@@ -30,6 +30,7 @@ internal sealed class CopyForm : Form
     private readonly Label error = Ui.Label("");
     private readonly Button accept;
     private bool updating;
+    private int appliedRecipeIndex;
     public IReadOnlyList<CopyChoice> Choices => choices.Select(c => c.Clone()).ToArray();
     public IReadOnlyList<CopyChoice> ConfirmedChoices { get; private set; } = [];
     public int RecipeIndex => recipe.SelectedIndex;
@@ -69,7 +70,7 @@ internal sealed class CopyForm : Form
         recipeFields.Controls.Add(Ui.Label("命名レシピ"), 0, 0);
         recipe.Items.Add("既存方式");
         foreach (var item in this.recipes) recipe.Items.Add(item.Name);
-        recipe.SelectedIndex = recipeIndex;
+        appliedRecipeIndex = recipe.SelectedIndex = recipeIndex;
         recipeFields.Controls.Add(recipe, 1, 0);
         root.Controls.Add(recipeFields, 0, 2);
         var fields = Ui.Table(4, 1);
@@ -122,7 +123,8 @@ internal sealed class CopyForm : Form
         Controls.Add(root);
         AcceptButton = accept;
         CancelButton = cancel;
-        grid.SelectionChanged += (_, _) => BindChoice();
+        // SelectionChanged の時点では CurrentRow が移動前の行を指すことがある。
+        grid.CurrentCellChanged += (_, _) => BindChoice();
         token.SelectedIndexChanged += (_, _) =>
         {
             if (updating || Selected is not { } choice || token.SelectedIndex < 0)
@@ -185,14 +187,52 @@ internal sealed class CopyForm : Form
     {
         if (updating || recipe.SelectedIndex < 0) return;
         var selected = recipe.SelectedIndex == 0 ? null : recipes[recipe.SelectedIndex - 1];
-        string? failure = null;
-        foreach (var choice in choices)
+        var preview = choices.Select(c => c.Clone()).ToArray();
+        var plans = new NamePlan[preview.Length];
+        var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < preview.Length; i++)
         {
-            if (!NamingRecipeEngine.TryApply(choice, selected, out var errorMessage)) failure ??= $"{choice.OriginalName}：{errorMessage}";
+            try
+            {
+                if (!NamingRecipeEngine.TryApply(preview[i], selected, out var message))
+                {
+                    RejectRecipe(i, message);
+                    return;
+                }
+                plans[i] = Planner.Plan(preview[i], directory, reserved);
+                reserved.Add(plans[i].Name);
+            }
+            catch (Exception ex) when (ex is ArgumentException or IOException)
+            {
+                RejectRecipe(i, ex.Message);
+                return;
+            }
+        }
+        appliedRecipeIndex = recipe.SelectedIndex;
+        for (int i = 0; i < preview.Length; i++)
+        {
+            choices[i] = preview[i];
+            ShowPlan(i, plans[i]);
         }
         BindChoice();
-        if (failure != null) { error.Text = failure; accept.Enabled = false; }
-        else RefreshPlan();
+        error.Text = "";
+        accept.Enabled = true;
+    }
+
+    private void RejectRecipe(int index, string message)
+    {
+        updating = true;
+        recipe.SelectedIndex = appliedRecipeIndex;
+        updating = false;
+        grid.CurrentCell = grid[1, index];
+        BindChoice();
+        error.Text = $"レシピを適用できませんでした（{index + 1}行目）。{message}";
+    }
+
+    private void ShowPlan(int index, NamePlan plan)
+    {
+        grid[1, index].ToolTipText = plan.Adjustment ?? "";
+        grid[1, index].Value = plan.Name;
     }
 
     private void RefreshPlan()
@@ -205,8 +245,7 @@ internal sealed class CopyForm : Form
             {
                 var plan = Planner.Plan(choices[i], directory, reserved);
                 reserved.Add(plan.Name);
-                grid[1, i].ToolTipText = plan.Adjustment ?? "";
-                grid[1, i].Value = plan.Name;
+                ShowPlan(i, plan);
             }
             catch (Exception ex) when (ex is ArgumentException or IOException or ArgumentOutOfRangeException)
             {
