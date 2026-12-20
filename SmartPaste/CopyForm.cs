@@ -92,6 +92,7 @@ internal sealed class CopyForm : Form
         var actions = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
+            Margin = new Padding(3, 0, 3, 0),
             FlowDirection = FlowDirection.RightToLeft
         };
         accept = Ui.Button("CopyButton", "コピー", (_, _) =>

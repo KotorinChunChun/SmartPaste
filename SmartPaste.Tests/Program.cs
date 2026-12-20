@@ -224,6 +224,7 @@ internal static partial class Tests
                 Layout(form, new Size(920, 540)); var grid = Find(form, "FileList");
                 if (args.Contains("--mutation-copy")) { grid.Dock = DockStyle.None; grid.Size = new Size(240, 150); form.PerformLayout(); }
                 Check(grid.Width > 750 && grid.Height > 300, "コピー一覧のレイアウト");
+                CheckActionBounds(form, "CopyButton", "CancelButton");
                 var list = (DataGridView)grid; list.CurrentCell = list.Rows[0].Cells[0];
                 var selector = (ComboBox)Find(form, "TokenSelector"); selector.SelectedIndex = 1;
                 Check(form.Choices[0].ProposedName == "R01報告書_20261010.txt", "変更する日付候補を選択");
@@ -250,6 +251,7 @@ internal static partial class Tests
                 Layout(form, new Size(1120, 690)); var preview = Find(form, "ImagePreview"); var panel = Find(form, "NameCandidates");
                 if (args.Contains("--mutation-image")) { preview.Dock = DockStyle.None; preview.Size = new Size(100, 50); form.PerformLayout(); }
                 Check(preview.Width > 500 && preview.Height > 550, "画像プレビューのレイアウト");
+                CheckActionBounds(form, "SaveImageButton", "CancelImageButton");
                 Check(panel.Width > 350 && panel.Height > 150, "候補ボタン領域のレイアウト");
                 var input = (TextBox)Find(form, "ImageName"); var extension = Find(form, "ImageExtension");
                 Check(input.Text == "image11" && extension.Text == ".png", "名前の初期値と固定PNG拡張子を分離");
@@ -312,6 +314,16 @@ internal static partial class Tests
     }
     private static void Layout(Form form, Size size) { form.ClientSize = size; form.CreateControl(); form.PerformLayout(); foreach (Control child in form.Controls) child.PerformLayout(); }
     private static Control Find(Control root, string name) => root.Controls.Find(name, true).Single();
+    private static void CheckActionBounds(Form form, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            var button = Find(form, name);
+            var panel = button.Parent!;
+            panel.PerformLayout();
+            Check(panel.ClientRectangle.Contains(button.Bounds), $"{name} の四辺を表示");
+        }
+    }
     // Hidden forms cannot PerformClick; invoke the same event without showing a test window.
     private static void Click(Control control) => typeof(Control).GetMethod("OnClick", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(control, [EventArgs.Empty]);
     private static KeyEventArgs KeyDown(Control control, Keys key)

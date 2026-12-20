@@ -116,6 +116,7 @@ internal sealed class ImageForm : Form
         var actions = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
+            Margin = new Padding(3, 0, 3, 0),
             FlowDirection = FlowDirection.RightToLeft
         };
         save = Ui.Button("SaveImageButton", "保存", (_, _) =>
