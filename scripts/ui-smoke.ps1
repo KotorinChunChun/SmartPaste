@@ -1,4 +1,4 @@
-param([switch]$Ai, [switch]$EnterSave, [string]$Toolkit = 'C:\Users\k_watanabe\.codex\skills\windows-ui-automation\scripts\ui-toolkit.ps1')
+param([switch]$Ai, [switch]$EnterSave, [string]$Toolkit = (Join-Path $HOME '.codex/skills/windows-ui-automation/scripts/ui-toolkit.ps1'))
 $ErrorActionPreference = 'Stop'
 . $Toolkit
 $appRoot = Split-Path $PSScriptRoot -Parent
