@@ -20,7 +20,7 @@ internal static partial class Tests
         Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(new Version(0, 1, 6)) == "0.1.6", "管理IPCの初回3成分版互換");
         Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(new Version(0, 1, 6, 1)) == "0.1.6.1", "管理IPCの訂正版4成分版");
         Check(KotorinToys.Integration.ManagementEndpoint.FormatVersion(null) == null, "管理IPCの版なし応答");
-        Check(WindowTitle.Create() == "SmartPaste - ver 0.1.7", "タスクトレイアプリの機能版タイトル");
+        Check(WindowTitle.Create() == "SmartPaste - ver 0.1.8", "タスクトレイアプリの機能版タイトル");
         using (var icon = AppIcon.Create())
         {
             Check(icon.Size == new Size(32, 32), "トレイの専用アイコン寸法");

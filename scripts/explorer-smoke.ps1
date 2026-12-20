@@ -2,12 +2,12 @@ param([switch]$UseRunning, [string]$Toolkit = 'C:\Users\k_watanabe\.codex\skills
 $ErrorActionPreference = 'Stop'
 . $Toolkit
 $appRoot = Split-Path $PSScriptRoot -Parent
-$exe = Join-Path $appRoot 'SmartPaste\bin\Release\net8.0-windows10.0.19041.0\SmartPaste.exe'
+$exe = Join-Path $appRoot 'SmartPaste\bin\Release\net10.0-windows10.0.19041.0\SmartPaste.exe'
 $productVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
 $assemblyPath = Join-Path (Split-Path $exe) 'SmartPaste.dll'
 $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($assemblyPath).Version
 $titleVersion = $assemblyVersion.ToString($assemblyVersion.Revision -gt 0 ? 4 : 3)
-$testExe = Join-Path $appRoot 'SmartPaste.Tests\bin\Release\net8.0-windows10.0.19041.0\SmartPaste.Tests.exe'
+$testExe = Join-Path $appRoot 'SmartPaste.Tests\bin\Release\net10.0-windows10.0.19041.0\SmartPaste.Tests.exe'
 $testDir = Join-Path $appRoot 'artifacts\explorer-fixture'
 $source = Join-Path $testDir 'R01報告書.txt'
 $clipboardProxy = [System.Windows.Forms.Clipboard]::GetDataObject()

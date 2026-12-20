@@ -18,7 +18,7 @@ internal static class Images
     public static bool ClipboardHasImage() => Clipboard.ContainsImage() || Clipboard.ContainsData("PNG");
     public static Bitmap ReadClipboard()
     {
-        if (Clipboard.GetData("PNG") is Stream stream)
+        if (Clipboard.TryGetData<MemoryStream>("PNG", out var stream) && stream is not null)
         {
             if (stream.CanSeek) stream.Position = 0;
             using var image = Image.FromStream(stream);

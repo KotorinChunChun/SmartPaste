@@ -1,18 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>0.1.7</Version>
+    <Version>0.1.8</Version>
     <AssemblyTitle>SmartPaste</AssemblyTitle>
     <Product>SmartPaste</Product>
   </PropertyGroup>
   <ItemGroup Condition="'$(SelfContained)' == 'true'">
-    <FrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App.WindowsForms" RuntimeFrameworkVersion="8.0.34" />
-    <KnownFrameworkReference Update="Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms" DefaultRuntimeFrameworkVersion="8.0.34" LatestRuntimeFrameworkVersion="8.0.34" />
+    <FrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App.WindowsForms" RuntimeFrameworkVersion="10.0.16" />
+    <KnownFrameworkReference Update="Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms" DefaultRuntimeFrameworkVersion="10.0.16" LatestRuntimeFrameworkVersion="10.0.16" />
   </ItemGroup>
   <ItemGroup><InternalsVisibleTo Include="SmartPaste.Tests" /></ItemGroup>
 </Project>

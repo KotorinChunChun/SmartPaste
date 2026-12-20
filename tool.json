@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "smart-paste",
   "name": "SmartPaste",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "summary": "Explorerの貼り付け時にファイル名を確認・整理する",
   "category": "ファイル操作",
   "executable": "release/SmartPaste.exe",
@@ -18,10 +18,10 @@
   "capabilities": ["status", "show", "stop", "silent-start"],
   "runtimes": [
     {
-      "id": "dotnet8",
-      "name": ".NET 8 Desktop x64",
+      "id": "dotnet10",
+      "name": ".NET 10 Desktop x64",
       "kind": "dotnet-desktop",
-      "major": 8
+      "major": 10
     },
     {
       "id": "worker",

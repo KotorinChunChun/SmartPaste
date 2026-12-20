@@ -4,7 +4,7 @@
 
 ## 開発と検証
 
-このフォルダを独立した Git リポジトリとして管理します。
+このフォルダを独立した Git リポジトリとして管理します。開発には .NET 10 SDK と Windows Desktop Runtime 10 の x64 版を使います。scripts/publish.ps1 は開発用の共有ランタイム版を出力します。配布用セットアップは本体と OCR ワーカーの両方に .NET 10 を同梱します。
 
 ```powershell
 pwsh -File scripts/build.ps1 -Test
@@ -45,4 +45,4 @@ UI と Explorer の実機検証スクリプトは `scripts/ui-smoke.ps1` と `sc
 
 Debug版の --demo-settings は実設定を読み書きせず、入力監視や外部CLIを開始しません。--demo-copy <フォルダー> は合成ファイル名の確認画面を開き、ファイルコピーは行いません。--demo-image <フォルダー> は合成画像を開き、選択した場所へのPNG保存とOCRを確認できます。AIボタンは外部送信を伴うため、撮影では使用しません。
 
-今回の撮影では .NET 8ランタイム未導入のため、プロセス限定で DOTNET_ROLL_FORWARD=Major を指定し、.NET 10で検証しました。公開版の動作条件を変更するものではありません。
+旧版の画面例は撮影時にプロセス限定でランタイムを切り替えました。現在のビルドで DOTNET_ROLL_FORWARD の設定は不要です。

@@ -2,7 +2,7 @@ param([switch]$Ai, [switch]$EnterSave, [string]$Toolkit = 'C:\Users\k_watanabe\.
 $ErrorActionPreference = 'Stop'
 . $Toolkit
 $appRoot = Split-Path $PSScriptRoot -Parent
-$exe = Join-Path $appRoot 'SmartPaste\bin\Release\net8.0-windows10.0.19041.0\SmartPaste.exe'
+$exe = Join-Path $appRoot 'SmartPaste\bin\Release\net10.0-windows10.0.19041.0\SmartPaste.exe'
 $artifactDir = Join-Path $appRoot 'artifacts'
 $testDir = Join-Path $artifactDir 'ui-fixture'
 New-Item -ItemType Directory -Path $testDir -Force | Out-Null

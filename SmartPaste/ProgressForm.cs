@@ -3,6 +3,7 @@ namespace SmartPaste;
 internal sealed class ProgressForm : Form
 {
     public Label State { get; } = Ui.Label("コピー中…");
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool Finished { get; set; }
 
     public ProgressForm(CancellationTokenSource cancellation)

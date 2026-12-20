@@ -2,17 +2,19 @@
 
 ## GitHub開発版インストーラー
 
-[Releases](https://github.com/KotorinChunChun/SmartPaste/releases)からWindows 11 x64向けのランタイム・OCRワーカー同梱インストーラーを取得できます。未署名の開発版です。このインストーラーでは.NET Desktop Runtimeの別途導入は不要です。設定は更新・削除時も保持します。下記の`release`からの起動は開発用配置の説明です。
+[Releases](https://github.com/KotorinChunChun/SmartPaste/releases)からWindows 11 x64向けの.NET 10・OCRワーカー同梱インストーラーを取得できます。未署名の開発版です。このインストーラーでは.NET Desktop Runtimeの別途導入は不要です。設定は更新・削除時も保持します。下記の`release`からの起動は開発用配置の説明です。
 
 Explorer で同じフォルダへの `Ctrl+V` と `Shift+Insert` に割り込み、数字・年月・日付を繰り上げてファイルをコピーする Windows 常駐アプリです。別フォルダへのファイル貼り付けは OS 標準の処理を使います。クリップボードの画像は、名前を入力して PNG として保存できます。
 
 ## 起動
 
-`release\SmartPaste.exe` を起動します。.NET 8 の Windows Desktop Runtime が必要です。
+`release\SmartPaste.exe` を起動します。.NET 10 の Windows Desktop Runtime が必要です。
 
 引数なしの起動は設定画面を開いて通知領域に常駐します。`--startup`/`--hidden`では画面を表示せず開始し、従来の`--tray`も無表示起動として利用できます。起動済みの場合も、通常起動は既存の設定画面を開き、無表示指定は画面を開きません。通知領域のアイコンから設定・一時無効化・終了を選択でき、アイコンのダブルクリックでも設定を開けます。設定画面を閉じると常駐に戻ります。Windowsの自動起動予約そのものは変更しません。
 
 ## ファイルの貼り付け
+
+[コピー名の確認](docs/copy-review.md)で、↷ にマウスを重ねると、飛ばした番号や日付が分かります。確認中に同じ名前が使われると、候補を見直せます。命名レシピが全行に適用できない場合は、元の編集内容を保ちます。繰り返す作業には[命名レシピのCLI](docs/recipe-cli.md)も使えます。
 
 Explorer でファイルをコピーし、貼り付け先のファイル一覧で `Ctrl+V` または `Shift+Insert` を押します。
 

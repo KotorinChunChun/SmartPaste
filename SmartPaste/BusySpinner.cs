@@ -7,6 +7,7 @@ internal sealed class BusySpinner : Control
         Interval = 75
     };
     private int step;
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool Running
     {
         get => animation.Enabled;
